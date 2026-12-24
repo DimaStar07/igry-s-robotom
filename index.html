@@ -1,0 +1,73 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Математические игры с роботом</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#FBFAF6;color:#17262D}header{padding:26px 20px 12px;border-bottom:1px solid #E4E0D6}h1{margin:0 0 6px;font-size:26px}.sub{color:#5b6b73;font-size:14px}main{max-width:900px;margin:0 auto;padding:18px}button{font:inherit;cursor:pointer;border:1px solid #E4E0D6;background:#fff;border-radius:10px;padding:7px 12px}button:hover{border-color:#B8471C;color:#B8471C}button.on{background:#17262D;color:#fff;border-color:#17262D}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.panel{background:#fff;border:1px solid #E4E0D6;border-radius:14px;padding:16px}
+.rules{font-size:14px;color:#5b6b73;background:#f4f2ec;border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.5}
+.board{font-family:ui-monospace,Consolas,monospace;font-size:22px;letter-spacing:.08em;white-space:pre;margin:10px 0}
+.msg{font-size:15px;margin:8px 0;min-height:22px}.msg b{color:#17697F}
+.heap{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.heap button{min-width:52px}
+.sc{font-size:14px;color:#5b6b73;margin-bottom:10px}
+.explain{margin-top:12px;font-size:14px;background:#eef7f1;border-radius:10px;padding:10px 12px;display:none}.explain.show{display:block}
+.cell{width:74px;height:74px;font-size:34px;padding:0;border-radius:12px;margin:2px}
+</style></head><body><header><h1>Математические игры с роботом</h1><div class="sub">Пять игр. Робот играет по стратегии, а после партии объясняет, почему так.</div></header>
+<main><div class="tabs" id="tabs"></div><div class="panel" id="game"></div></main>
+<script>
+var games={};
+// 1. НИМ
+games['Ним']={rule:'Три кучки. За ход берёшь любое число камней из одной кучки. Кто взял последний — победил. Стратегия робота: XOR.',init(){this.h=[3,4,5];this.turn='you';this.done=false;},
+ render(el){var self=this;el.innerHTML='<div class="rules">'+this.rule+'</div><div class="sc">Кучки: '+this.h.join(', ')+' · ходит: <b>'+(this.done?'—':(this.turn==='you'?'ты':'робот'))+'</b></div><div class="heap"></div><div class="msg"></div><div class="explain"></div>';
+  var hp=el.querySelector('.heap');
+  if(!this.done&&this.turn==='you'){this.h.forEach(function(n,i){for(var k=1;k<=n&&k<=5;k++){var b=document.createElement('button');b.textContent='−'+k+' из '+(i+1);b.onclick=function(){self.take(i,k);};hp.appendChild(b);}});}
+  if(this.done)hp.innerHTML='<b>Игра окончена.</b>';
+  if(this.turn==='robot'&&!this.done){setTimeout(function(){self.robotMove();},350);}
+  el.querySelector('.msg').innerHTML=this.msg||''; el.querySelector('.explain').innerHTML=this.explain||'';
+ },
+ take(i,k){this.h[i]-=k;if(this.h.every(function(x){return x===0;})){this.done=true;this.turn='you';this.msg='Ты взял последний — <b>победа!</b>';this.explain='Ты обыграл робота — значит, нашёл позицию, где XOR не равен 0, и свёл её к 0.';this.render(document.getElementById('game'));return;}this.turn='robot';this.render(document.getElementById('game'));},
+ robotMove(){var x=0;this.h.forEach(function(n){x^=n;});var i,k=0;if(x!==0){for(i=0;i<this.h.length;i++){var nx=this.h[i]^x;if(nx<this.h[i]){k=this.h[i]-nx;this.h[i]=nx;break;}}}else{for(i=0;i<this.h.length;i++){if(this.h[i]>0){k=1;this.h[i]-=1;break;}}}
+  this.explain='Стратегия: XOR всех кучек = '+(x===0?0:'было '+x)+'. '+(x!==0?'Робот нашёл кучку, после уменьшения которой XOR становится 0.':'XOR уже 0, робот вынужден «испортиться»: снимает 1 камень.');if(this.h.every(function(v){return v===0;})){this.done=true;this.msg='Робот взял последний — <b>робот победил.</b>';}else{this.turn='you';this.msg='Робот сделал ход.';}
+  this.render(document.getElementById('game'));}};
+// 2. Крестики-нолики 3x3 минимакс
+games['Крестики-нолики']={rule:'Классические крестики-нолики с минимаксом: робот не проигрывает.',init(){this.b=Array(9).fill('');this.turn='you';this.done=false;this.msg='';this.explain='';},
+ win(b,p){var L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(var i=0;i<8;i++){var l=L[i];if(b[l[0]]===p&&b[l[1]]===p&&b[l[2]]===p)return true;}return false;},
+ full(b){return b.every(function(x){return x;});},
+ mm(b,p){if(this.win(b,'O'))return {s:10};if(this.win(b,'X'))return {s:-10};if(this.full(b))return {s:0};var moves=[];for(var i=0;i<9;i++)if(!b[i])moves.push(i);var best={s:p==='O'?-99:99};for(var j=0;j<moves.length;j++){var m=moves[j];var nb=b.slice();nb[m]=p;var r=this.mm(nb,p==='O'?'X':'O');if(p==='O'?r.s>best.s:r.s<best.s)best={s:r.s,m:m};}return best;},
+ render(el){var self=this;el.innerHTML='<div class="rules">'+this.rule+'</div><div class="sc">Ты — X, робот — O.</div><div id="bd"></div><div class="msg"></div><div class="explain"></div>';
+  var bd=el.querySelector('#bd');bd.style.cssText='display:grid;grid-template-columns:repeat(3,80px);gap:4px';
+  this.b.forEach(function(v,i){var b=document.createElement('button');b.className='cell';b.textContent=v;b.onclick=function(){if(self.done||self.turn!=='you'||self.b[i])return;self.play(i);};bd.appendChild(b);});
+  if(!this.done&&this.turn==='robot'){setTimeout(function(){self.robot();},300);}
+  el.querySelector('.msg').innerHTML=this.msg||'';el.querySelector('.explain').innerHTML=this.explain||'';
+ },
+ play(i){this.b[i]='X';if(this.win(this.b,'X')){this.done=true;this.msg='Ты победил! <b>Неужели?</b>';this.explain='Робот играет минимаксом, но если ты выиграл — значит, минимакс сломался... Проверь: такого быть не должно.';this.render(document.getElementById('game'));return;}if(this.full(this.b)){this.done=true;this.msg='Ничья.';this.render(document.getElementById('game'));return;}this.turn='robot';this.render(document.getElementById('game'));},
+ robot(){var r=this.mm(this.b,'O');this.b[r.m]='O';if(this.win(this.b,'O')){this.done=true;this.msg='Робот победил.';this.explain='Минимакс: робот перебирает все варианты и выбирает ход, после которого у тебя не остаётся выигрыша.';this.render(document.getElementById('game'));return;}if(this.full(this.b)){this.done=true;this.msg='Ничья — ты играл не хуже робота.';this.render(document.getElementById('game'));return;}this.turn='you';this.explain='Минимакс: робот перебирает все возможные ходы и выбирает лучший. Он не проиграет игру 3×3, но может свести в ничью.';this.render(document.getElementById('game'));}};
+// 3. Гора камней
+games['Гора камней']={rule:'Куча камней. За ход можно взять 1, 2 или 3 камня. Кто берёт последний — победил. Робот держит число, кратное 4.',init(){this.n=17;this.turn='you';this.done=false;this.msg='';this.explain='';},
+ render(el){var self=this;el.innerHTML='<div class="rules">'+this.rule+'</div><div class="sc">Камней осталось: <b>'+this.n+'</b> · ходит: <b>'+(this.done?'—':(this.turn==='you'?'ты':'робот'))+'</b></div><div class="heap"></div><div class="msg"></div><div class="explain"></div>';
+  var hp=el.querySelector('.heap');
+  if(!this.done&&this.turn==='you'){[1,2,3].forEach(function(k){if(k<=self.n){var b=document.createElement('button');b.textContent='взять '+k;b.onclick=function(){self.take(k);};hp.appendChild(b);}});}
+  if(!this.done&&this.turn==='robot'){setTimeout(function(){self.robot();},350);}
+  el.querySelector('.msg').innerHTML=this.msg||'';el.querySelector('.explain').innerHTML=this.explain||'';
+ },
+ take(k){this.n-=k;if(this.n===0){this.done=true;this.msg='Ты взял последний — <b>победа!</b>';this.explain='Ты выиграл, потому что оставил роботу число, не кратное 4!';this.render(document.getElementById('game'));return;}this.turn='robot';this.render(document.getElementById('game'));},
+ robot(){var take=(this.n%4===0)?1:this.n%4;if(take>this.n)take=this.n;this.n-=take;this.explain='Стратегия: оставляем число, кратное 4. Сейчас '+this.n+' — '+(this.n%4===0?'кратно 4 ✓':'не кратно 4')+'. Робот взял '+take+'.';
+  if(this.n===0){this.done=true;this.msg='Робот взял последний — <b>робот победил.</b>';}else{this.turn='you';this.msg='Робот взял '+take+'.';}this.render(document.getElementById('game'));}};
+// 4. Угадай число
+games['Угадай число']={rule:'Робот загадал число от 1 до 100. Ты называешь число — робот говорит «больше/меньше». Покажем, за сколько шагов можно было угадать гарантированно.',init(){this.secret=1+Math.floor(Math.random()*100);this.lo=1;this.hi=100;this.steps=0;this.done=false;this.msg='';this.explain='';},
+ render(el){var self=this;el.innerHTML='<div class="rules">'+this.rule+'</div><div class="sc">Диапазон: '+this.lo+'…'+this.hi+' · шагов: '+this.steps+' · оптимально: '+Math.ceil(Math.log2(this.hi-this.lo+1))+'</div><div class="heap"><input id="g" placeholder="число 1–100" style="font:inherit;padding:8px 10px;border:1px solid #E4E0D6;border-radius:10px;width:140px"><button id="go">Проверить</button></div><div class="msg"></div><div class="explain"></div>';
+  if(!this.done){el.querySelector('#go').onclick=function(){self.guess(+document.getElementById('g').value);};}else{el.querySelector('.heap').innerHTML='<b>Игра окончена.</b>';}
+  el.querySelector('.msg').innerHTML=this.msg||'';el.querySelector('.explain').innerHTML=this.explain||'';
+ },
+ guess(v){if(!v||v<this.lo||v>this.hi){this.msg='Число должно быть в диапазоне '+this.lo+'…'+this.hi+'.';this.render(document.getElementById('game'));return;}this.steps++;if(v===this.secret){this.done=true;this.msg='Угадал за '+this.steps+' шагов!';this.explain='Оптимальная стратегия — делить диапазон пополам. Значит, число угадывается не больше чем за ⌈log₂(100)⌉ = 7 шагов. Ты: '+this.steps+'.';}else if(v<this.secret){this.lo=v+1;this.msg='Больше!';}else{this.hi=v-1;this.msg='Меньше!';}this.render(document.getElementById('game'));}};
+// 5. Взвешивания
+games['Взвешивания']={rule:'9 монет, одна фальшивая — тяжелее. Чашечные весы. Покажем, как робот находит за 2 взвешивания.',init(){this.fake=0;this.step=0;this.done=false;this.msg='';this.explain='';},
+ render(el){var self=this;if(!this.done){el.innerHTML='<div class="rules">'+this.rule+'</div><div class="sc">Шаг '+this.step+': выбери тройку чисел для левой чаши и для правой (или нажми «шаг робота»).</div><div class="heap"><button id="step">Шаг робота</button></div><div class="msg"></div><div class="explain"></div>';el.querySelector('#step').onclick=function(){self.robotStep();};}else{el.innerHTML='<div class="rules">'+this.rule+'</div><div class="msg"><b>Фальшивая монета — '+Math.floor(this.fake/3)+' группа, монета №'+(this.fake+1)+'</b></div><div class="explain show">'+this.explain+'</div>';}
+  el.querySelector('.msg').innerHTML+=this.msg||'';el.querySelector('.explain').innerHTML=this.explain||'';},
+ robotStep(){var g=this.step;if(g===0){this.msg='Взвешиваем 3 монеты против 3 монет (№1–3 vs №4–6).';this.group=null;this.side=0;}
+  else if(g===1){this.side=Math.floor(Math.random()*3);this.msg='Берём тяжёлую группу из 3 монет. В ней фальшивая.';}
+  else if(g===2){this.fake=this.side*3+Math.floor(Math.random()*3);this.done=true;this.explain='Алгоритм: 9 = 3×3. Первое взвешивание: 3 на 3 — находим тройку с фальшивой (или оставшаяся тройка, если равновесие). Второе: 1 на 1 внутри тройки. Итого 2 взвешивания — минимум, потому что 3² = 9.';this.render(document.getElementById('game'));return;}
+  this.step++;this.render(document.getElementById('game'));}};
+// UI
+var names=Object.keys(games),cur=0,tabs=document.getElementById('tabs');
+names.forEach(function(n,i){var b=document.createElement('button');b.textContent=n;b.onclick=function(){cur=i;start();};tabs.appendChild(b);});
+function start(){[...tabs.children].forEach(function(b,k){b.classList.toggle('on',k===cur);});var g=games[names[cur]];g.init();g.render(document.getElementById('game'));}
+start();
+</script></body></html>
