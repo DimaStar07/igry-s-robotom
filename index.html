@@ -1,15 +1,15 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Математические игры с роботом</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#FBFAF6;color:#17262D}header{padding:26px 20px 12px;border-bottom:1px solid #E4E0D6}h1{margin:0 0 6px;font-size:26px}.sub{color:#5b6b73;font-size:14px}main{max-width:900px;margin:0 auto;padding:18px}button{font:inherit;cursor:pointer;border:1px solid #E4E0D6;background:#fff;border-radius:10px;padding:7px 12px}button:hover{border-color:#B8471C;color:#B8471C}button.on{background:#17262D;color:#fff;border-color:#17262D}
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Математические игры с роботом</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#0a0e1a;color:#e2e8f0}header{padding:26px 20px 12px;border-bottom:1px solid #334155}h1{margin:0 0 6px;font-size:26px}.sub{color:#94a3b8;font-size:14px}main{max-width:900px;margin:0 auto;padding:18px}button{font:inherit;cursor:pointer;border:1px solid #334155;background:#141b2d;border-radius:10px;padding:7px 12px}button:hover{border-color:#60a5fa;color:#60a5fa}button.on{background:#e2e8f0;color:#fff;border-color:#e2e8f0}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.panel{background:#fff;border:1px solid #E4E0D6;border-radius:14px;padding:16px}
-.rules{font-size:14px;color:#5b6b73;background:#f4f2ec;border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.5}
+.panel{background:#141b2d;border:1px solid #334155;border-radius:14px;padding:16px}
+.rules{font-size:14px;color:#94a3b8;background:#1e293b;border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.5}
 .board{font-family:ui-monospace,Consolas,monospace;font-size:22px;letter-spacing:.08em;white-space:pre;margin:10px 0}
-.msg{font-size:15px;margin:8px 0;min-height:22px}.msg b{color:#17697F}
+.msg{font-size:15px;margin:8px 0;min-height:22px}.msg b{color:#60a5fa}
 .heap{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
 .heap button{min-width:52px}
-.sc{font-size:14px;color:#5b6b73;margin-bottom:10px}
-.explain{margin-top:12px;font-size:14px;background:#eef7f1;border-radius:10px;padding:10px 12px;display:none}.explain.show{display:block}
+.sc{font-size:14px;color:#94a3b8;margin-bottom:10px}
+.explain{margin-top:12px;font-size:14px;background:#14532d;border-radius:10px;padding:10px 12px;display:none}.explain.show{display:block}
 .cell{width:74px;height:74px;font-size:34px;padding:0;border-radius:12px;margin:2px}
-</style></head><body><header><h1>Математические игры с роботом</h1><div class="sub">Пять игр. Робот играет по стратегии, а после партии объясняет, почему так.</div></header>
+h1{background:linear-gradient(90deg,#3b82f6,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.card:hover{border-color:#3b82f6;transform:translateY(-2px);box-shadow:0 4px 12px rgba(59,130,246,.15)}button:hover{border-color:#3b82f6;color:#60a5fa}</style></head><body><header><h1>Математические игры с роботом</h1><div class="sub">Пять игр. Робот играет по стратегии, а после партии объясняет, почему так.</div></header>
 <main><div class="tabs" id="tabs"></div><div class="panel" id="game"></div></main>
 <script>
 var games={};
@@ -52,7 +52,7 @@ games['Гора камней']={rule:'Куча камней. За ход мож�
   if(this.n===0){this.done=true;this.msg='Робот взял последний — <b>робот победил.</b>';}else{this.turn='you';this.msg='Робот взял '+take+'.';}this.render(document.getElementById('game'));}};
 // 4. Угадай число
 games['Угадай число']={rule:'Робот загадал число от 1 до 100. Ты называешь число — робот говорит «больше/меньше». Покажем, за сколько шагов можно было угадать гарантированно.',init(){this.secret=1+Math.floor(Math.random()*100);this.lo=1;this.hi=100;this.steps=0;this.done=false;this.msg='';this.explain='';},
- render(el){var self=this;el.innerHTML='<div class="rules">'+this.rule+'</div><div class="sc">Диапазон: '+this.lo+'…'+this.hi+' · шагов: '+this.steps+' · оптимально: '+Math.ceil(Math.log2(this.hi-this.lo+1))+'</div><div class="heap"><input id="g" placeholder="число 1–100" style="font:inherit;padding:8px 10px;border:1px solid #E4E0D6;border-radius:10px;width:140px"><button id="go">Проверить</button></div><div class="msg"></div><div class="explain"></div>';
+ render(el){var self=this;el.innerHTML='<div class="rules">'+this.rule+'</div><div class="sc">Диапазон: '+this.lo+'…'+this.hi+' · шагов: '+this.steps+' · оптимально: '+Math.ceil(Math.log2(this.hi-this.lo+1))+'</div><div class="heap"><input id="g" placeholder="число 1–100" style="font:inherit;padding:8px 10px;border:1px solid #334155;border-radius:10px;width:140px"><button id="go">Проверить</button></div><div class="msg"></div><div class="explain"></div>';
   if(!this.done){el.querySelector('#go').onclick=function(){self.guess(+document.getElementById('g').value);};}else{el.querySelector('.heap').innerHTML='<b>Игра окончена.</b>';}
   el.querySelector('.msg').innerHTML=this.msg||'';el.querySelector('.explain').innerHTML=this.explain||'';
  },
